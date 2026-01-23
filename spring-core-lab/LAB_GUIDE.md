@@ -98,7 +98,54 @@ curl http://localhost:8080/api/transaction/rollback/forced
 curl http://localhost:8080/api/transaction/programmatic
 ```
 
-### 6. Transaction Synchronization (Ghost Event Problem)
+### 6. Propagation Zoo (Transaction Propagation Types)
+**SUPPORTS (No Active Transaction):** `GET http://localhost:8080/api/prop/supports/none`
+**SUPPORTS (With Active Transaction):** `GET http://localhost:8080/api/prop/supports/active`
+**NOT_SUPPORTED:** `GET http://localhost:8080/api/prop/notsupported`
+**MANDATORY (Fail):** `GET http://localhost:8080/api/prop/mandatory/fail`
+**MANDATORY (Success):** `GET http://localhost:8080/api/prop/mandatory/success`
+**NEVER (Fail):** `GET http://localhost:8080/api/prop/never/fail`
+**NEVER (Success):** `GET http://localhost:8080/api/prop/never/success`
+**NESTED:** `GET http://localhost:8080/api/prop/nested`
+
+**What to look for in logs:**
+1. **SUPPORTS (No Active):** Transaction Active should be `false`. The method runs non-transactionally.
+2. **SUPPORTS (With Active):** Transaction Active should be `true`. The method joins the existing transaction.
+3. **NOT_SUPPORTED:** When called from a transaction, the transaction is suspended (Active=`false` inside method), then resumes afterwards.
+4. **MANDATORY (Fail):** Should throw an exception because no transaction exists. Mandatory requires an existing transaction.
+5. **MANDATORY (Success):** Should succeed because called from within a transaction.
+6. **NEVER (Fail):** Should throw an exception because a transaction exists. Never must not be called within a transaction.
+7. **NEVER (Success):** Should succeed because no transaction exists.
+8. **NESTED:** Creates a savepoint. When an exception occurs in the nested method, only the nested operations are rolled back, while the parent transaction continues and commits.
+
+**Curl Commands:**
+```bash
+# SUPPORTS without transaction
+curl http://localhost:8080/api/prop/supports/none
+
+# SUPPORTS with transaction
+curl http://localhost:8080/api/prop/supports/active
+
+# NOT_SUPPORTED (suspends transaction)
+curl http://localhost:8080/api/prop/notsupported
+
+# MANDATORY (should fail)
+curl http://localhost:8080/api/prop/mandatory/fail
+
+# MANDATORY (should succeed)
+curl http://localhost:8080/api/prop/mandatory/success
+
+# NEVER (should fail)
+curl http://localhost:8080/api/prop/never/fail
+
+# NEVER (should succeed)
+curl http://localhost:8080/api/prop/never/success
+
+# NESTED (savepoint rollback)
+curl http://localhost:8080/api/prop/nested
+```
+
+### 7. Transaction Synchronization (Ghost Event Problem)
 **Good Implementation (No Error):** `GET http://localhost:8080/api/transaction/synchronization/good`
 **Good Implementation (With Error):** `GET http://localhost:8080/api/transaction/synchronization/good-error`
 **Bad Implementation (No Error):** `GET http://localhost:8080/api/transaction/synchronization/bad`
@@ -123,7 +170,7 @@ curl http://localhost:8080/api/transaction/synchronization/bad
 curl http://localhost:8080/api/transaction/synchronization/bad-error
 ```
 
-### 7. Virtual Threads (Java 21)
+### 8. Virtual Threads (Java 21)
 **Endpoint:** `GET http://localhost:8080/api/virtual`
 
 **What to look for in logs:**
