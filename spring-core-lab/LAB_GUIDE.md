@@ -63,7 +63,67 @@ curl http://localhost:8080/api/transaction/fix
 curl http://localhost:8080/api/concurrency
 ```
 
-### 4. Virtual Threads (Java 21)
+### 4. Rollback Rules (Checked vs. Unchecked)
+**Runtime Exception (Rolls back):** `GET http://localhost:8080/api/transaction/rollback/runtime`
+**Checked Exception (Commits):** `GET http://localhost:8080/api/transaction/rollback/checked`
+**Forced Rollback:** `GET http://localhost:8080/api/transaction/rollback/forced`
+
+**What to look for in logs:**
+1. **Runtime Exception:** Product is saved, then RuntimeException is thrown. The transaction is rolled back, so the product should NOT exist in the database.
+2. **Checked Exception:** Product is saved, then Exception is thrown. By default, Spring doesn't roll back on checked exceptions, so the product SHOULD exist in the database.
+3. **Forced Rollback:** Using `@Transactional(rollbackFor = Exception.class)` forces rollback even for checked exceptions.
+
+**Curl Commands:**
+```bash
+# Runtime exception (rolled back)
+curl http://localhost:8080/api/transaction/rollback/runtime
+
+# Checked exception (committed)
+curl http://localhost:8080/api/transaction/rollback/checked
+
+# Forced rollback
+curl http://localhost:8080/api/transaction/rollback/forced
+```
+
+### 5. Programmatic Transactions (TransactionTemplate)
+**Endpoint:** `GET http://localhost:8080/api/transaction/programmatic`
+
+**What to look for in logs:**
+1. Non-transactional operations before and after the database operation
+2. The transaction scope is limited to just the database save operation
+3. This reduces the time the database connection is held, improving performance
+
+**Curl Command:**
+```bash
+curl http://localhost:8080/api/transaction/programmatic
+```
+
+### 6. Transaction Synchronization (Ghost Event Problem)
+**Good Implementation (No Error):** `GET http://localhost:8080/api/transaction/synchronization/good`
+**Good Implementation (With Error):** `GET http://localhost:8080/api/transaction/synchronization/good-error`
+**Bad Implementation (No Error):** `GET http://localhost:8080/api/transaction/synchronization/bad`
+**Bad Implementation (With Error):** `GET http://localhost:8080/api/transaction/synchronization/bad-error`
+
+**What to look for in logs:**
+1. **Good Implementation:** Email is sent only in `afterCommit()`, which runs after the transaction commits. If an error occurs, the email is never sent.
+2. **Bad Implementation:** Email is sent immediately, even if the transaction rolls back later, causing a "ghost event" (false positive notification).
+
+**Curl Commands:**
+```bash
+# Good implementation - no error
+curl http://localhost:8080/api/transaction/synchronization/good
+
+# Good implementation - with error
+curl http://localhost:8080/api/transaction/synchronization/good-error
+
+# Bad implementation - no error
+curl http://localhost:8080/api/transaction/synchronization/bad
+
+# Bad implementation - with error
+curl http://localhost:8080/api/transaction/synchronization/bad-error
+```
+
+### 7. Virtual Threads (Java 21)
 **Endpoint:** `GET http://localhost:8080/api/virtual`
 
 **What to look for in logs:**
