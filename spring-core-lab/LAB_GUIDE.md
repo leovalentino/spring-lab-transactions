@@ -170,7 +170,21 @@ curl http://localhost:8080/api/transaction/synchronization/bad
 curl http://localhost:8080/api/transaction/synchronization/bad-error
 ```
 
-### 8. Virtual Threads (Java 21)
+### 8. Isolation Lab (Database Isolation Levels)
+**Comprehensive guide:** See `LAB_GUIDE_ISOLATION.md` for detailed instructions on running concurrent transaction scenarios.
+
+**Available endpoints:**
+- Dirty Read (READ_UNCOMMITTED): `POST /api/isolation/dirty-read/start` and `GET /api/isolation/dirty-read/read`
+- Non-Repeatable Read (READ_COMMITTED): `POST /api/isolation/non-repeatable/start` and `POST /api/isolation/non-repeatable/update`
+- Phantom Read: `POST /api/isolation/phantom/start` and `POST /api/isolation/phantom/insert`
+- Reset Data: `POST /api/isolation/reset`
+
+**What to learn:**
+1. **Dirty Read:** Reading uncommitted changes that may be rolled back
+2. **Non-Repeatable Read:** Seeing different values for the same row within a transaction
+3. **Phantom Read:** Seeing different numbers of rows that match a condition within a transaction
+
+### 9. Virtual Threads (Java 21)
 **Endpoint:** `GET http://localhost:8080/api/virtual`
 
 **What to look for in logs:**
