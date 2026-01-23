@@ -60,8 +60,8 @@ public class PropagationController {
         try {
             propagationService.outerWithNever();
         } catch (Exception e) {
-            System.out.println("NEVER failed as expected: " + e.getMessage());
-            return "NEVER failed because a transaction exists. Exception: " + e.getMessage();
+            System.out.println("NEVER failed as expected: " + e.getClass().getSimpleName() + ": " + e.getMessage());
+            return "NEVER failed because a transaction exists. Exception: " + e.getClass().getSimpleName() + ": " + e.getMessage();
         }
         return "Unexpected success";
     }

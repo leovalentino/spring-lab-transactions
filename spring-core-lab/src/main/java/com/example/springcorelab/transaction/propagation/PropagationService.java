@@ -90,11 +90,9 @@ public class PropagationService {
     @Transactional
     public void outerWithNever() {
         logTxStatus("outerWithNever (start)");
-        try {
-            testNever();
-        } catch (Exception e) {
-            System.out.println("outerWithNever: Caught exception from NEVER: " + e.getMessage());
-        }
+        // This should throw an exception because testNever() has propagation = NEVER
+        // and we're calling it from within a transaction
+        testNever();
         logTxStatus("outerWithNever (end)");
     }
     

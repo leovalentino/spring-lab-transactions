@@ -114,8 +114,8 @@ curl http://localhost:8080/api/transaction/programmatic
 3. **NOT_SUPPORTED:** When called from a transaction, the transaction is suspended (Active=`false` inside method), then resumes afterwards.
 4. **MANDATORY (Fail):** Should throw an exception because no transaction exists. Mandatory requires an existing transaction.
 5. **MANDATORY (Success):** Should succeed because called from within a transaction.
-6. **NEVER (Fail):** Should throw an exception because a transaction exists. Never must not be called within a transaction.
-7. **NEVER (Success):** Should succeed because no transaction exists.
+6. **NEVER (Fail):** Should throw an IllegalTransactionStateException because a transaction exists. Never must not be called within a transaction.
+7. **NEVER (Success):** Should succeed because no transaction exists. The method runs non-transactionally.
 8. **NESTED:** Creates a savepoint. When an exception occurs in the nested method, only the nested operations are rolled back, while the parent transaction continues and commits.
 
 **Curl Commands:**
